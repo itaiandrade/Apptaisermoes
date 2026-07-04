@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Taí Sermões</title>
+    <!-- Fonte cursiva importada (Dancing Script) -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* RESET COMPLETO */
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #F5E6D3;
+            color: #000;
+        }
+        * {
+            box-sizing: border-box;
+        }
+
+        /* ===== TELAS ===== */
+        .tela {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: #F5E6D3;
+            padding-top: 56px;
+        }
+        .tela.ativa {
+            display: flex;
+        }
+
+        /* ===== CABEÇALHOS ===== */
+        .header,
+        .header-editor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 56px;
+            background: #5D4037;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: none;
+            outline: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            color: #FFFFFF;
+            font-size: 22px;
+            font-weight: bold;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .header-editor {
+            padding: 0 8px;
+            justify-content: space-between;
+            gap: 4px;
+        }
+        .btn-voltar {
+            background: none;
+            border: none;
+            color: #FFFFFF;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0 8px;
+            line-height: 1;
+        }
+        .btn-voltar:active {
+            opacity: 0.7;
+        }
+        .input-nome {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #FFFFFF;
+            font-size: 18px;
+            text-align: center;
+            outline: none;
+            padding: 0 8px;
+            min-width: 60px;
+        }
+        .input-nome::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+        .btn-salvar {
+            background: #5D4037;
+            color: #FFFFFF;
+            border: 1px solid #FFFFFF;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            white-space: nowrap;
+            transition: background 0.3s, opacity 0.2s;
+        }
+        .btn-salvar.salvo {
+            background: #4CAF50;
+            border-color: #4CAF50;
+        }
+        .btn-salvar:active {
+            opacity: 0.8;
+        }
+
+        /* Novo botão cadeado */
+        .btn-cadeado {
+            background: none;
+            border: none;
+            color: #FFFFFF;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0 6px;
+            line-height: 1;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+        .btn-cadeado:active {
+            opacity: 0.5;
+        }
+
+        /* ===== LISTA DE DOCUMENTOS ===== */
+        .lista-docs {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 12px 80px;
+            position: relative;
+            z-index: 1;
+        }
+        .doc-item {
+            border: 2px solid #5D4037;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            background: #F5E6D3;
+            cursor: grab;
+            transition: background 0.15s, transform 0.1s;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        .doc-item:active {
+            cursor: grabbing;
+        }
+        .doc-item.arrastando {
+            opacity: 0.4;
+            transform: scale(0.96);
+        }
+        .doc-item .nome {
+            flex: 1;
+            margin-left: 8px;
+            font-size: 16px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        /* ===== MARCA D'ÁGUA ===== */
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 70px;
+            font-family: 'Dancing Script', cursive;
+            color: #5D4037;
+            opacity: 0.10;
+            pointer-events: none;
+            z-index: 0;
+            white-space: nowrap;
+            letter-spacing: 2px;
+        }
+
+        /* ===== BOTÕES FIXOS NA LISTA ===== */
+        .footer-lista {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: transparent;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .footer-lista button {
+            pointer-events: auto;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #5D4037;
+            color: #FFFFFF;
+            font-size: 28px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(93, 64, 55, 0.4);
+            transition: transform 0.1s, background 0.2s;
+            touch-action: manipulation;
+        }
+        .footer-lista button:active {
+            transform: scale(0.92);
+        }
+        .footer-lista .btn-lixeira {
+            background: #5D4037;
+            font-size: 30px;
+        }
+        .footer-lista .btn-lixeira.ativa {
+            background: #c0392b;
+            transform: scale(1.1);
+        }
+        .footer-lista .btn-adicionar {
+            font-size: 32px;
+        }
+
+        /* ===== EDITOR ===== */
+        .abas {
+            position: sticky;
+            top: 56px;
+            z-index: 100;
+            background: #F5E6D3;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            padding: 10px 16px 8px 16px;
+            border-bottom: 1px solid #D4B896;
+            flex-shrink: 0;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+        }
+        .abas button {
+            background: transparent;
+            border: 2px solid #5D4037;
+            border-radius: 32px;
+            color: #5D4037;
+            font-size: 26px;
+            font-weight: bold;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+            white-space: nowrap;
+            flex: 0 0 auto;
+            min-width: 64px;
+            line-height: 1.2;
+        }
+        .abas button.ativa {
+            background: #5D4037;
+            color: #FFFFFF;
+        }
+        .abas button:active {
+            opacity: 0.7;
+        }
+
+        .editor {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            outline: none;
+            font-size: 16px;
+            line-height: 1.6;
+            background: #F5E6D3;
+        }
+        .editor:empty::before {
+            content: "Digite...";
+            color: #999;
+        }
+
+        /* ===== RODAPÉ FERRAMENTAS ===== */
+        .footer {
+            height: 50px;
+            background: #F5E6D3;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-shrink: 0;
+            padding: 0 4px;
+            border-top: 1px solid #D4B896;
+            gap: 2px;
+        }
+        .footer button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #5D4037;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            min-width: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.2s;
+        }
+        .footer button:active:not(:disabled) {
+            background: rgba(93, 64, 55, 0.12);
+        }
+        .footer button:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+            cursor: default;
+        }
+
+        .btn-cor {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #5D4037;
+            cursor: pointer;
+            padding: 4px 6px;
+            font-weight: bold;
+            position: relative;
+            min-width: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-cor:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+            cursor: default;
+        }
+        .btn-cor .underline {
+            position: absolute;
+            bottom: 2px;
+            left: 6px;
+            right: 6px;
+            height: 2px;
+            background: #000;
+            transition: background 0.2s;
+        }
+
+        .btn-copiar {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #5D4037;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            min-width: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-copiar:active:not(:disabled) {
+            background: rgba(93, 64, 55, 0.12);
+        }
+        .btn-copiar:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+            cursor: default;
+        }
+        .btn-copiar.copiado {
+            color: #4CAF50;
+        }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 480px) {
+            .watermark {
+                font-size: 50px;
+            }
+            .abas {
+                gap: 8px;
+                padding: 8px 12px 6px 12px;
+            }
+            .abas button {
+                font-size: 22px;
+                padding: 10px 18px;
+                min-width: 54px;
+                border-radius: 28px;
+            }
+            .footer button {
+                font-size: 17px;
+                padding: 2px 4px;
+                min-width: 28px;
+            }
+            .btn-cor .underline {
+                left: 4px;
+                right: 4px;
+            }
+            .input-nome {
+                font-size: 16px;
+            }
+            .btn-salvar {
+                font-size: 13px;
+                padding: 5px 10px;
+            }
+            .footer-lista button {
+                width: 48px;
+                height: 48px;
+                font-size: 24px;
+            }
+            .btn-cadeado {
+                font-size: 18px;
+                padding: 0 4px;
+            }
+        }
+        @media (max-width: 400px) {
+            .watermark {
+                font-size: 40px;
+            }
+            .abas {
+                gap: 6px;
+                padding: 6px 8px 4px 8px;
+            }
+            .abas button {
+                font-size: 18px;
+                padding: 8px 14px;
+                min-width: 46px;
+                border-radius: 24px;
+                border-width: 2px;
+            }
+            .footer {
+                gap: 0;
+                padding: 0 2px;
+            }
+            .footer button {
+                font-size: 15px;
+                min-width: 24px;
+            }
+            .btn-cor .underline {
+                left: 3px;
+                right: 3px;
+            }
+            .footer-lista button {
+                width: 44px;
+                height: 44px;
+                font-size: 22px;
+            }
+            .btn-cadeado {
+                font-size: 16px;
+                padding: 0 3px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======== TELA 1 – LISTA ======== -->
+    <div id="tela-lista" class="tela ativa">
+        <header class="header">Taí Sermões</header>
+
+        <div class="watermark">Taí Sermões</div>
+
+        <div id="listaDocs" class="lista-docs"></div>
+
+        <div class="footer-lista">
+            <button id="btnLixeira" class="btn-lixeira" title="Arraste um documento até aqui para excluí-lo">🗑️</button>
+            <button id="btnAdicionar" class="btn-adicionar" title="Criar novo documento">+</button>
+        </div>
+    </div>
+
+    <!-- ======== TELA 2 – EDITOR ======== -->
+    <div id="tela-editor" class="tela">
+        <header class="header-editor">
+            <button id="btnVoltar" class="btn-voltar">←</button>
+            <input type="text" id="nomeDoc" class="input-nome" placeholder="Digite o nome...">
+            <button id="btnCadeado" class="btn-cadeado" title="Modo Leitura (trava o teclado)">🔓</button>
+            <button id="btnSalvar" class="btn-salvar">Salvar</button>
+        </header>
+
+        <div class="abas" id="abasContainer"></div>
+
+        <div id="editor" class="editor" contenteditable="true"></div>
+
+        <footer class="footer">
+            <button id="btnNegrito" title="Negrito" disabled>B</button>
+            <button id="btnCor" class="btn-cor" title="Cor" disabled>
+                A
+                <span class="underline" id="underlineCor" style="background:#000;"></span>
+            </button>
+            <input type="color" id="inputCor" style="display:none;">
+            <button id="btnAumentar" title="Aumentar fonte" disabled>+</button>
+            <button id="btnDiminuir" title="Diminuir fonte" disabled>−</button>
+            <button id="btnCopiar" class="btn-copiar" title="Copiar texto selecionado" disabled>📋</button>
+        </footer>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'tafword_docs';
+        const EDITING_KEY = 'tafword_id_editando';
+        const MODO_LEITURA_KEY = 'tafword_modo_leitura';
+
+        function getDocs() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveDocs(docs) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(docs));
+        }
+
+        function getDocById(id) {
+            return getDocs().find(doc => doc.id === id) || null;
+        }
+
+        function createDoc(nome) {
+            const docs = getDocs();
+            const paginas = {};
+            for (let i = 1; i <= 7; i++) {
+                paginas[i] = { nome: 'Página ' + i, html: '' };
+            }
+            const novo = {
+                id: Date.now(),
+                nome: nome || 'Documento sem nome',
+                paginas: paginas,
+                paginaAtiva: 1
+            };
+            docs.push(novo);
+            saveDocs(docs);
+            return novo;
+        }
+
+        function updateDoc(id, nome, paginas) {
+            const docs = getDocs();
+            const index = docs.findIndex(doc => doc.id === id);
+            if (index === -1) return false;
+            docs[index].nome = nome.trim() || 'Documento sem nome';
+            docs[index].paginas = paginas;
+            saveDocs(docs);
+            return true;
+        }
+
+        function deleteDoc(id) {
+            const docs = getDocs().filter(doc => doc.id !== id);
+            saveDocs(docs);
+        }
+
+        function mostrarTela(nome) {
+            document.querySelectorAll('.tela').forEach(el => el.classList.remove('ativa'));
+            document.getElementById('tela-' + nome).classList.add('ativa');
+            if (nome === 'lista') {
+                renderLista();
+            }
+        }
+
+        // ========== RENDERIZAÇÃO DA LISTA ==========
+        function renderLista() {
+            const container = document.getElementById('listaDocs');
+            if (!container) return;
+            const docs = getDocs();
+            container.innerHTML = '';
+
+            if (docs.length === 0) {
+                container.innerHTML = '<div style="text-align:center; color:#666; margin-top:40px;">Nenhum documento criado.</div>';
+                return;
+            }
+
+            docs.forEach(doc => {
+                const div = document.createElement('div');
+                div.className = 'doc-item';
+                div.dataset.id = doc.id;
+                const nomeExibido = doc.nome.trim() || 'Documento sem nome';
+                div.innerHTML = `
+                    <span>📄</span>
+                    <span class="nome">${nomeExibido}</span>
+                `;
+                div.addEventListener('click', function(e) {
+                    if (this.classList.contains('arrastando')) return;
+                    localStorage.setItem(EDITING_KEY, this.dataset.id);
+                    abrirEditor();
+                });
+
+                setupDrag(div);
+                container.appendChild(div);
+            });
+        }
+
+        // ========== SISTEMA DE ARRASTO ==========
+        let itemArrastado = null;
+        let cloneArrasto = null;
+        let offsetX = 0, offsetY = 0;
+        let lixeiraEl = document.getElementById('btnLixeira');
+
+        let dragState = {
+            elemento: null,
+            startX: 0,
+            startY: 0,
+            ativo: false,
+        };
+
+        function setupDrag(element) {
+            element.addEventListener('mousedown', function(e) {
+                if (e.button !== 0) return;
+                iniciarPotencialArrasto(e.clientX, e.clientY, this);
+            });
+
+            element.addEventListener('touchstart', function(e) {
+                const touch = e.touches[0];
+                iniciarPotencialArrasto(touch.clientX, touch.clientY, this);
+            }, { passive: true });
+        }
+
+        function iniciarPotencialArrasto(clientX, clientY, elemento) {
+            if (itemArrastado) return;
+
+            dragState.elemento = elemento;
+            dragState.startX = clientX;
+            dragState.startY = clientY;
+            dragState.ativo = false;
+
+            document.addEventListener('mousemove', onMoveThreshold);
+            document.addEventListener('touchmove', onTouchMoveThreshold, { passive: false });
+            document.addEventListener('mouseup', onEndThreshold);
+            document.addEventListener('touchend', onTouchEndThreshold, { passive: false });
+        }
+
+        function onMoveThreshold(e) {
+            verificarMovimento(e.clientX, e.clientY);
+            e.preventDefault();
+        }
+
+        function onTouchMoveThreshold(e) {
+            const touch = e.touches[0];
+            verificarMovimento(touch.clientX, touch.clientY);
+            e.preventDefault();
+        }
+
+        function verificarMovimento(clientX, clientY) {
+            if (dragState.ativo) return;
+            const dx = clientX - dragState.startX;
+            const dy = clientY - dragState.startY;
+            if (Math.sqrt(dx*dx + dy*dy) > 5) {
+                iniciarArrasto(dragState.startX, dragState.startY, dragState.elemento);
+                moverClone(clientX, clientY);
+                dragState.ativo = true;
+                document.removeEventListener('mousemove', onMoveThreshold);
+                document.removeEventListener('touchmove', onTouchMoveThreshold);
+            }
+        }
+
+        function iniciarArrasto(clientX, clientY, elemento) {
+            if (itemArrastado) return;
+            itemArrastado = elemento;
+            const rect = elemento.getBoundingClientRect();
+            offsetX = clientX - rect.left;
+            offsetY = clientY - rect.top;
+
+            cloneArrasto = elemento.cloneNode(true);
+            cloneArrasto.style.position = 'fixed';
+            cloneArrasto.style.width = rect.width + 'px';
+            cloneArrasto.style.pointerEvents = 'none';
+            cloneArrasto.style.opacity = '0.85';
+            cloneArrasto.style.zIndex = '1000';
+            cloneArrasto.style.border = '2px solid #5D4037';
+            cloneArrasto.style.background = '#F5E6D3';
+            cloneArrasto.style.borderRadius = '8px';
+            cloneArrasto.style.padding = '12px';
+            cloneArrasto.style.boxShadow = '0 8px 20px rgba(0,0,0,0.3)';
+            cloneArrasto.style.transform = 'scale(1.02)';
+            document.body.appendChild(cloneArrasto);
+
+            moverClone(clientX, clientY);
+
+            elemento.classList.add('arrastando');
+
+            document.addEventListener('mousemove', onMoveDrag);
+            document.addEventListener('touchmove', onTouchMoveDrag, { passive: false });
+
+            lixeiraEl.classList.add('ativa');
+        }
+
+        function moverClone(clientX, clientY) {
+            if (!cloneArrasto) return;
+            cloneArrasto.style.left = (clientX - offsetX) + 'px';
+            cloneArrasto.style.top = (clientY - offsetY) + 'px';
+        }
+
+        function onMoveDrag(e) {
+            e.preventDefault();
+            moverClone(e.clientX, e.clientY);
+        }
+
+        function onTouchMoveDrag(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            moverClone(touch.clientX, touch.clientY);
+        }
+
+        function finalizarArrasto(clientX, clientY) {
+            if (!itemArrastado) {
+                limparState();
+                return;
+            }
+
+            const lixeiraRect = lixeiraEl.getBoundingClientRect();
+            const dentro = (clientX >= lixeiraRect.left && clientX <= lixeiraRect.right &&
+                            clientY >= lixeiraRect.top && clientY <= lixeiraRect.bottom);
+
+            if (dentro) {
+                const id = parseInt(itemArrastado.dataset.id, 10);
+                if (confirm('Excluir este documento?')) {
+                    deleteDoc(id);
+                    renderLista();
+                }
+            }
+
+            if (cloneArrasto) {
+                cloneArrasto.remove();
+                cloneArrasto = null;
+            }
+            if (itemArrastado) {
+                itemArrastado.classList.remove('arrastando');
+                itemArrastado = null;
+            }
+            lixeiraEl.classList.remove('ativa');
+
+            document.removeEventListener('mousemove', onMoveDrag);
+            document.removeEventListener('touchmove', onTouchMoveDrag);
+            limparState();
+        }
+
+        function limparState() {
+            document.removeEventListener('mousemove', onMoveThreshold);
+            document.removeEventListener('touchmove', onTouchMoveThreshold);
+            document.removeEventListener('mouseup', onEndThreshold);
+            document.removeEventListener('touchend', onTouchEndThreshold);
+            document.removeEventListener('mousemove', onMoveDrag);
+            document.removeEventListener('touchmove', onTouchMoveDrag);
+            document.removeEventListener('mouseup', onEndDrag);
+            document.removeEventListener('touchend', onTouchEndDrag);
+            dragState.elemento = null;
+            dragState.ativo = false;
+        }
+
+        function onEndThreshold(e) {
+            if (!dragState.ativo) {
+                limparState();
+                return;
+            }
+            finalizarArrasto(e.clientX, e.clientY);
+        }
+
+        function onTouchEndThreshold(e) {
+            const touch = e.changedTouches[0];
+            if (!dragState.ativo) {
+                limparState();
+                return;
+            }
+            finalizarArrasto(touch.clientX, touch.clientY);
+        }
+
+        document.addEventListener('mouseup', onEndDrag);
+        document.addEventListener('touchend', onTouchEndDrag);
+        function onEndDrag(e) {
+            if (itemArrastado) {
+                finalizarArrasto(e.clientX, e.clientY);
+            } else {
+                limparState();
+            }
+        }
+        function onTouchEndDrag(e) {
+            if (itemArrastado) {
+                const touch = e.changedTouches[0];
+                finalizarArrasto(touch.clientX, touch.clientY);
+            } else {
+                limparState();
+            }
+        }
+
+        // ========== MODO LEITURA (CADEADO) ==========
+        function getModoLeitura() {
+            const val = localStorage.getItem(MODO_LEITURA_KEY);
+            return val === 'travado' ? 'travado' : 'destravado';
+        }
+
+        function setModoLeitura(modo) {
+            localStorage.setItem(MODO_LEITURA_KEY, modo);
+        }
+
+        function toggleModoLeitura() {
+            const atual = getModoLeitura();
+            const novo = atual === 'travado' ? 'destravado' : 'travado';
+            setModoLeitura(novo);
+            aplicarModoLeitura(novo);
+        }
+
+        function aplicarModoLeitura(modo) {
+            const editor = document.getElementById('editor');
+            const btn = document.getElementById('btnCadeado');
+            if (!editor || !btn) return;
+
+            if (modo === 'travado') {
+                editor.contentEditable = 'false';
+                btn.textContent = '🔒';
+                btn.title = 'Modo Leitura (clique para editar)';
+                // Remove o foco para evitar teclado
+                if (document.activeElement === editor) {
+                    editor.blur();
+                }
+            } else {
+                editor.contentEditable = 'true';
+                btn.textContent = '🔓';
+                btn.title = 'Modo Leitura (trava o teclado)';
+            }
+        }
+
+        // ========== EDITOR ==========
+        let documentoAtual = null;
+        let paginaAtual = 1;
+
+        function abrirEditor() {
+            const idStr = localStorage.getItem(EDITING_KEY);
+            if (!idStr) {
+                mostrarTela('lista');
+                return;
+            }
+            const id = parseInt(idStr, 10);
+            const doc = getDocById(id);
+            if (!doc) {
+                mostrarTela('lista');
+                return;
+            }
+
+            documentoAtual = doc;
+            paginaAtual = doc.paginaAtiva || 1;
+
+            const nomeInput = document.getElementById('nomeDoc');
+            const editor = document.getElementById('editor');
+            const btnSalvar = document.getElementById('btnSalvar');
+
+            nomeInput.value = doc.nome;
+            editor.innerHTML = (doc.paginas[paginaAtual] && doc.paginas[paginaAtual].html) || '';
+            btnSalvar.textContent = 'Salvar';
+            btnSalvar.classList.remove('salvo');
+
+            renderAbas();
+            mostrarTela('editor');
+
+            // Aplicar estado do modo leitura
+            const modo = getModoLeitura();
+            aplicarModoLeitura(modo);
+
+            editor.focus();
+            updateButtonsState();
+        }
+
+        function renderAbas() {
+            const container = document.getElementById('abasContainer');
+            container.innerHTML = '';
+            for (let i = 1; i <= 7; i++) {
+                const btn = document.createElement('button');
+                btn.textContent = i;
+                if (i === paginaAtual) {
+                    btn.classList.add('ativa');
+                }
+                btn.dataset.pagina = i;
+                btn.addEventListener('click', function() {
+                    trocarPagina(parseInt(this.dataset.pagina, 10));
+                });
+                container.appendChild(btn);
+            }
+        }
+
+        function trocarPagina(numero) {
+            if (numero === paginaAtual) return;
+            if (!documentoAtual) return;
+
+            const editor = document.getElementById('editor');
+            documentoAtual.paginas[paginaAtual].html = editor.innerHTML;
+
+            paginaAtual = numero;
+            documentoAtual.paginaAtiva = numero;
+
+            const conteudo = (documentoAtual.paginas[numero] && documentoAtual.paginas[numero].html) || '';
+            editor.innerHTML = conteudo;
+
+            const botoes = document.querySelectorAll('#abasContainer button');
+            botoes.forEach(btn => {
+                btn.classList.toggle('ativa', parseInt(btn.dataset.pagina, 10) === numero);
+            });
+
+            editor.focus();
+            updateButtonsState();
+        }
+
+        // ========== CONTROLE DE ESTADO DOS BOTÕES ==========
+        function updateButtonsState() {
+            const telaEditor = document.getElementById('tela-editor');
+            if (!telaEditor.classList.contains('ativa')) return;
+
+            const selection = window.getSelection();
+            const hasSelection = selection && selection.toString().length > 0;
+
+            const botoes = [
+                document.getElementById('btnNegrito'),
+                document.getElementById('btnCor'),
+                document.getElementById('btnAumentar'),
+                document.getElementById('btnDiminuir'),
+                document.getElementById('btnCopiar')
+            ];
+
+            botoes.forEach(btn => {
+                if (hasSelection) {
+                    btn.removeAttribute('disabled');
+                } else {
+                    btn.setAttribute('disabled', 'disabled');
+                }
+            });
+        }
+
+        // ========== FERRAMENTAS ==========
+        function setupFerramentas() {
+            const editor = document.getElementById('editor');
+
+            // Negrito
+            document.getElementById('btnNegrito').addEventListener('click', function() {
+                document.execCommand('bold', false, null);
+                editor.focus();
+            });
+
+            // Cor
+            const btnCor = document.getElementById('btnCor');
+            const inputCor = document.getElementById('inputCor');
+            const underlineCor = document.getElementById('underlineCor');
+
+            btnCor.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (this.hasAttribute('disabled')) return;
+                inputCor.click();
+            });
+
+            inputCor.addEventListener('input', function() {
+                const cor = this.value;
+                document.execCommand('foreColor', false, cor);
+                underlineCor.style.background = cor;
+                editor.focus();
+            });
+
+            // Aumentar
+            document.getElementById('btnAumentar').addEventListener('click', function() {
+                document.execCommand('fontSize', false, '5');
+                editor.focus();
+            });
+
+            // Diminuir
+            document.getElementById('btnDiminuir').addEventListener('click', function() {
+                document.execCommand('fontSize', false, '3');
+                editor.focus();
+            });
+
+            // Copiar apenas seleção
+            const btnCopiar = document.getElementById('btnCopiar');
+            btnCopiar.addEventListener('click', async function() {
+                const selection = window.getSelection();
+                const texto = selection ? selection.toString() : '';
+                if (!texto) return;
+
+                try {
+                    await navigator.clipboard.writeText(texto);
+                    btnCopiar.textContent = '✓';
+                    btnCopiar.classList.add('copiado');
+                    setTimeout(() => {
+                        btnCopiar.textContent = '📋';
+                        btnCopiar.classList.remove('copiado');
+                    }, 1500);
+                } catch (err) {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = texto;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    btnCopiar.textContent = '✓';
+                    btnCopiar.classList.add('copiado');
+                    setTimeout(() => {
+                        btnCopiar.textContent = '📋';
+                        btnCopiar.classList.remove('copiado');
+                    }, 1500);
+                }
+                editor.focus();
+            });
+
+            // Atualiza estado dos botões quando a seleção mudar
+            document.addEventListener('selectionchange', updateButtonsState);
+        }
+
+        // ========== INICIALIZAÇÃO ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            setupFerramentas();
+
+            // Botão cadeado
+            document.getElementById('btnCadeado').addEventListener('click', function() {
+                toggleModoLeitura();
+                // Após alternar, se o modo for travado, o editor perde o foco
+                const editor = document.getElementById('editor');
+                if (getModoLeitura() === 'travado' && document.activeElement === editor) {
+                    editor.blur();
+                }
+            });
+
+            document.getElementById('btnAdicionar').addEventListener('click', function() {
+                const novo = createDoc();
+                localStorage.setItem(EDITING_KEY, novo.id.toString());
+                abrirEditor();
+            });
+
+            document.getElementById('btnVoltar').addEventListener('click', function() {
+                if (documentoAtual) {
+                    const editor = document.getElementById('editor');
+                    documentoAtual.paginas[paginaAtual].html = editor.innerHTML;
+                }
+                localStorage.removeItem(EDITING_KEY);
+                documentoAtual = null;
+                mostrarTela('lista');
+            });
+
+            document.getElementById('btnSalvar').addEventListener('click', function() {
+                if (!documentoAtual) {
+                    mostrarTela('lista');
+                    return;
+                }
+                const editor = document.getElementById('editor');
+                documentoAtual.paginas[paginaAtual].html = editor.innerHTML;
+
+                const nome = document.getElementById('nomeDoc').value.trim() || 'Documento sem nome';
+                const ok = updateDoc(documentoAtual.id, nome, documentoAtual.paginas);
+                if (ok) {
+                    const btn = this;
+                    btn.textContent = 'Salvo ✓';
+                    btn.classList.add('salvo');
+                    setTimeout(() => {
+                        localStorage.removeItem(EDITING_KEY);
+                        documentoAtual = null;
+                        mostrarTela('lista');
+                    }, 800);
+                } else {
+                    alert('Erro ao salvar. Tente novamente.');
+                }
+            });
+
+            const idEditando = localStorage.getItem(EDITING_KEY);
+            if (idEditando && getDocById(parseInt(idEditando, 10))) {
+                abrirEditor();
+            } else {
+                mostrarTela('lista');
+            }
+        });
+    </script>
+</body>
+</html>
